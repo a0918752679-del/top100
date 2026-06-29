@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新北市噪音車管控監測平台｜1999市政信箱已匯入版</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="data.js"></script>
+<style>
+:root{
+  --bg:#07111f;--panel:#0a1726f4;--panel2:#0c1f33ee;--card:#10243ad9;--line:#7fb8d633;
+  --txt:#f2f7fb;--mut:#9fb3c4;--cyan:#5cc9ea;--blue:#5e9ced;--green:#43d294;--purple:#a68cff;
+  --orange:#f2ad55;--red:#ef5b75;--gold:#f0cf78;--shadow:0 18px 48px #0007;
+}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:radial-gradient(circle at 18% 0%,#102b46 0%,#07111f 45%,#020914 100%);color:var(--txt);font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;overflow:hidden}.app{height:100vh;display:grid;grid-template-columns:420px 1fr;transition:.25s ease}.side{z-index:1100;background:linear-gradient(180deg,#0b1d31fb,#071522f6 58%,#04101cf4);border-right:1px solid var(--line);box-shadow:var(--shadow);overflow:auto;padding:16px 14px 22px}.side::-webkit-scrollbar,.rankList::-webkit-scrollbar{width:8px}.side::-webkit-scrollbar-thumb,.rankList::-webkit-scrollbar-thumb{background:#5bbfff66;border-radius:999px}.brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}.logo{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#113f64,#06131f);border:1px solid #abecff88;box-shadow:0 10px 26px #0006;display:grid;place-items:center;font-size:27px}.brand h1{font-size:19px;margin:0;letter-spacing:.5px}.brand p{font-size:12px;color:var(--mut);margin:4px 0 0;line-height:1.45}.toolbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.btn{border:1px solid #78c8ff66;background:linear-gradient(180deg,#245b84cc,#0e2c49dd);color:white;border-radius:12px;padding:9px 10px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px #0004;transition:.16s ease}.btn:hover{filter:brightness(1.14);transform:translateY(-1px)}.btn.gray{background:#ffffff12}.btn.red{background:linear-gradient(180deg,#bd3e58,#682236)}.btn.green{background:linear-gradient(180deg,#1f9d74,#115b47)}.btn.full{width:100%;margin-top:8px}.quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.quick .btn{font-size:12px;padding:9px 6px}.searchBox{display:flex;gap:8px;background:#ffffff0d;border:1px solid var(--line);border-radius:16px;padding:7px;margin:10px 0}.searchBox input{flex:1;background:transparent;border:0;color:#fff;outline:0;font-size:14px}.searchBox button{border:0;border-radius:11px;background:#4bdcff22;color:#dbf8ff;padding:7px 10px;font-weight:900;cursor:pointer}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.kpi{border:1px solid var(--line);border-radius:16px;padding:11px;background:linear-gradient(145deg,#122d48c7,#071827cc);position:relative;overflow:hidden}.kpi:after{content:'';position:absolute;right:-20px;top:-20px;width:72px;height:72px;border-radius:50%;background:#4bdcff16}.kpi b{font-size:25px;text-shadow:0 0 15px #46d8ff75}.kpi span{display:block;font-size:12px;color:var(--mut);margin-top:2px}.section{border:1px solid var(--line);background:linear-gradient(160deg,#0b2237e6,#071827d6);border-radius:16px;margin:12px 0;padding:12px;box-shadow:0 8px 22px #00000020}.section summary{cursor:pointer;font-weight:900;color:#e4f9ff;list-style:none;display:flex;align-items:center;justify-content:space-between}.section summary::-webkit-details-marker{display:none}.section summary:after{content:'⌄';font-size:18px;color:var(--cyan)}.section[open] summary:after{content:'⌃'}h2{font-size:14px;margin:0 0 9px}.hint{font-size:12px;line-height:1.55;color:var(--mut)}.mut{color:var(--mut)}select,input[type=file],input[type=text]{width:100%;border:1px solid var(--line);background:#07182a;color:#fff;border-radius:12px;padding:9px;margin:6px 0 8px}.layerGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.layerCard{display:flex;gap:8px;align-items:center;padding:9px;border-radius:14px;background:#ffffff0c;border:1px solid #ffffff14;font-size:12px;cursor:pointer}.layerCard input{accent-color:var(--cyan)}.dot{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 12px currentColor;border:1px solid #effbff}.chiprow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.chip{border:1px solid #ffffff22;border-radius:999px;padding:6px 9px;background:#ffffff0b;font-size:12px;color:#dceef8}.rankTools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.rankList{max-height:43vh;overflow:auto;margin-top:8px;padding-right:2px}.rankItem{display:grid;grid-template-columns:52px 1fr 64px;gap:10px;align-items:center;padding:10px 11px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff14;margin:7px 0;cursor:pointer;transition:.15s ease}.rankItem:hover{background:#5cc9ea16;transform:translateY(-1px);box-shadow:0 8px 20px #0004;border-color:#5cc9ea55}.rankItem.active{border-color:#ffdd87;background:#ffdd871a}.no{font-weight:900;line-height:1.2}.tag{font-size:11px;border:1px solid #fff3;border-radius:999px;padding:2px 6px;display:inline-block;margin-top:4px}.addr{font-size:12px;font-weight:800;line-height:1.35}.meta{font-size:11px;color:var(--mut);line-height:1.4}.score{text-align:right;color:var(--gold);font-weight:900}.status{position:absolute;z-index:920;left:456px;right:18px;top:14px;display:flex;gap:10px;align-items:center;pointer-events:none;transition:.25s ease}.pill{pointer-events:auto;background:#071827de;border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:13px;backdrop-filter:blur(10px);box-shadow:0 8px 22px #0005}.pill strong{color:#fff}.mapBtn{pointer-events:auto;border:1px solid var(--line);background:#071827de;color:#fff;border-radius:14px;padding:10px 12px;font-weight:900;cursor:pointer}.hamb{display:none;position:absolute;z-index:1500;left:16px;top:16px;border:1px solid var(--line);background:#071827e8;color:#fff;border-radius:14px;padding:10px 13px;font-weight:900;box-shadow:0 10px 28px #0007}.collapsed .side{display:none}.collapsed .app{grid-template-columns:1fr}.collapsed .hamb{display:block}.collapsed .status{left:72px}.legend{position:absolute;right:16px;bottom:22px;z-index:900;width:292px;background:#071827dd;border:1px solid var(--line);border-radius:18px;padding:12px;backdrop-filter:blur(10px);box-shadow:var(--shadow)}.legend h3{margin:0 0 8px;font-size:13px}.lg{font-size:12px;color:#d3e7f2;display:flex;gap:8px;margin:6px 0;align-items:center}.legendToggle{position:absolute;right:18px;bottom:18px;z-index:950;border:1px solid var(--line);background:#071827e8;color:#fff;border-radius:999px;padding:9px 12px;font-weight:900;cursor:pointer;display:none}.legend.hidden{display:none}.legend.hidden + .legendToggle{display:block}.modal{position:absolute;inset:0;z-index:2000;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modalCard{max-width:780px;width:min(780px,96vw);background:linear-gradient(160deg,#102b45,#071827);border:1px solid #7bd7ff66;border-radius:24px;padding:22px;box-shadow:0 24px 80px #000c}.modalCard h2{font-size:22px;margin:0 0 10px}.guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.guide{border:1px solid #ffffff18;border-radius:16px;padding:12px;background:#ffffff0a}.guide b{color:#eaffff}.guide p{color:var(--mut);font-size:13px;line-height:1.55;margin:7px 0 0}.leaflet-popup-content{font-family:'Microsoft JhengHei';font-size:13px}.tbl{width:100%;border-collapse:collapse;font-size:12px}.tbl td,.tbl th{border-bottom:1px solid #ffffff14;padding:6px;text-align:left}.pinDot{--pin:#46d8ff;position:relative;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 9%,var(--pin) 11% 68%,#06111f 70% 100%);border:1.5px solid #effbff;box-shadow:0 0 0 2px color-mix(in srgb,var(--pin),transparent 82%),0 0 7px color-mix(in srgb,var(--pin),transparent 45%)}.pinDot:after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:4.5px solid transparent;border-top-color:var(--pin);filter:drop-shadow(0 1px 1px #0008)}.dotLabel{font-size:8px;font-weight:900;color:#06111f;position:absolute;inset:0;display:grid;place-items:center}.monitorPinWrap{background:transparent;border:0}.target{animation:pulse 1.7s infinite}@keyframes pulse{0%,100%{filter:drop-shadow(0 0 1px #ef5b75)}50%{filter:drop-shadow(0 0 6px #ef5b75)}}.ntpc-district-boundary{filter:drop-shadow(0 0 3px rgba(75,205,255,.72));transition:stroke .16s ease,fill-opacity .16s ease}.ntpc-boundary-tooltip{background:#071827e8!important;border:1px solid #72d9ff88!important;color:#effbff!important;border-radius:9px!important;box-shadow:0 8px 22px #0008!important;font-weight:800!important;padding:5px 8px!important}.ntpc-boundary-tooltip:before{border-top-color:#72d9ff88!important}#map{height:100vh;background:#06111f}
+.importLaunch{font-size:14px;padding:12px 10px;box-shadow:0 0 0 1px #8fffff33,0 12px 26px #0ee69f22}.exportGrid{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px}.wizardModal{position:absolute;inset:0;z-index:2600;background:radial-gradient(circle at 20% 10%,#17476bcc,#020812e8 55%,#000d);display:none;align-items:center;justify-content:center;padding:22px}.wizardModal.show{display:flex}.wizardShell{width:min(1220px,97vw);height:min(820px,94vh);background:linear-gradient(155deg,#102b45f7,#071827f7 65%,#050d18f7);border:1px solid #82dfff7a;border-radius:28px;box-shadow:0 30px 100px #000d;display:grid;grid-template-columns:260px 1fr;overflow:hidden}.wizardSide{border-right:1px solid #ffffff18;background:#061421cc;padding:20px;display:flex;flex-direction:column;gap:13px}.wizardTitle{font-size:22px;font-weight:900;letter-spacing:.6px}.wizardSub{font-size:12px;color:var(--mut);line-height:1.55}.stepNav{display:grid;gap:9px;margin-top:8px}.stepBtn{border:1px solid #ffffff18;background:#ffffff0b;color:#dff7ff;border-radius:16px;padding:12px;text-align:left;font-weight:900;cursor:pointer}.stepBtn span{display:block;color:var(--mut);font-size:11px;font-weight:500;margin-top:4px}.stepBtn.active{background:linear-gradient(135deg,#1f88b955,#1dba8250);border-color:#6feaff88;box-shadow:0 10px 24px #0cf3ff18}.historyBox{margin-top:auto;border-top:1px solid #ffffff18;padding-top:12px}.historyList{display:grid;gap:8px;max-height:220px;overflow:auto;padding-right:4px}.historyItem{border:1px solid #ffffff18;background:#ffffff0a;border-radius:14px;padding:9px;font-size:11px;color:#d9edf6}.historyItem b{font-size:12px}.historyItem button{width:100%;margin-top:6px;border:1px solid #ffb1bf66;background:#ef5b7524;color:#fff;border-radius:10px;padding:6px;font-weight:800;cursor:pointer}.wizardMain{padding:22px;overflow:hidden;display:flex;flex-direction:column}.wizardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.wizardTop h2{font-size:24px;margin:0 0 6px}.wizardClose{border:1px solid #ffffff2a;background:#ffffff12;color:#fff;border-radius:14px;padding:9px 12px;font-weight:900;cursor:pointer}.wizardContent{min-height:0;flex:1;overflow:auto;padding-right:4px}.wizardStep{display:none}.wizardStep.active{display:block}.dropZone{height:260px;border:2px dashed #72eaff88;border-radius:28px;background:linear-gradient(145deg,#10365a99,#06142199);display:grid;place-items:center;text-align:center;position:relative;overflow:hidden}.dropZone.drag{background:#2ed3ff22;border-color:#b9fbff}.dropZone:before{content:'';position:absolute;inset:-60px;background:radial-gradient(circle,#5ee8ff22 0 8%,transparent 30%);animation:floatGlow 5s ease-in-out infinite}.dropInner{position:relative;z-index:1}.dropIcon{font-size:54px;margin-bottom:10px}.hiddenFile{display:none}.scanGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0}.scanCard{border:1px solid #ffffff18;background:#ffffff0b;border-radius:18px;padding:14px}.scanCard b{font-size:26px}.scanCard span{display:block;color:var(--mut);font-size:12px;margin-top:4px}.progress{height:13px;border-radius:999px;background:#ffffff12;overflow:hidden;border:1px solid #ffffff1c}.progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#43d294,#5cc9ea,#f0cf78);transition:.35s ease}.mappingGrid{display:grid;grid-template-columns:1fr 80px 1fr;gap:14px;align-items:start}.mapCol{display:grid;gap:10px}.mapCard{border:1px solid #ffffff18;background:#ffffff0b;border-radius:14px;padding:11px}.mapCard.good{border-color:#43d29488;background:#43d29416}.mapCard.warn{border-color:#f2ad5588;background:#f2ad5516}.connectorCol{display:grid;place-items:center;gap:10px;padding-top:16px;color:#43d294;font-weight:900}.fieldSelect{margin:0;background:#061421;border-color:#ffffff2a}.splitFix{height:560px;display:grid;grid-template-columns:380px 1fr;gap:14px}.fixList{border:1px solid #ffffff18;border-radius:20px;background:#ffffff0a;overflow:auto;padding:10px}.fixItem{padding:11px;border-radius:14px;border:1px solid #ffffff12;background:#071827cc;margin-bottom:8px;cursor:pointer}.fixItem.active{border-color:#f0cf78;background:#f0cf7820}.fixItem.done{opacity:.55;border-color:#43d29466}.fixMap{border:1px solid #ffffff18;border-radius:20px;overflow:hidden;min-height:420px}.reviewGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.reviewBox{border:1px solid #ffffff18;border-radius:20px;background:#ffffff0a;padding:16px}.wizardActions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.wizardActions .btn{min-width:120px}.miniTable{width:100%;border-collapse:collapse;font-size:12px}.miniTable th,.miniTable td{border-bottom:1px solid #ffffff16;padding:8px;text-align:left}.pill2{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff24;border-radius:999px;padding:6px 9px;background:#ffffff0b;font-size:12px;margin:4px 4px 0 0}.dangerText{color:#ffb1bf}.okText{color:#8fffd2}.warnText{color:#ffd18d}@keyframes floatGlow{0%,100%{transform:translateY(-12px)}50%{transform:translateY(12px)}}@media(max-width:900px){.wizardShell{grid-template-columns:1fr;height:96vh}.wizardSide{display:block}.stepNav{grid-template-columns:1fr 1fr}.historyBox{display:none}.mappingGrid,.splitFix,.reviewGrid{grid-template-columns:1fr}.fixMap{height:360px}}
+.quality{color:#ffd98a}@media(max-width:960px){.app{grid-template-columns:1fr}.side{position:absolute;left:0;top:0;bottom:0;width:min(440px,94vw)}.status{left:18px;top:72px;right:12px;flex-wrap:wrap}.hamb{display:block}.guideGrid{grid-template-columns:1fr}.legend{width:260px}.collapsed .status{left:72px}}
+
+.syncPanel{border:1px solid #7bd7ff66;background:linear-gradient(160deg,#0f2b44e8,#061827d8);border-radius:16px;margin:12px 0;padding:12px;box-shadow:0 8px 22px #00000022}.syncPanel h2{font-size:14px;margin:0 0 8px;color:#e4f9ff}.syncGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}.syncStatus{font-size:12px;line-height:1.55;color:#b8cad8;background:#ffffff0b;border:1px solid #ffffff14;border-radius:12px;padding:8px;white-space:pre-wrap;max-height:120px;overflow:auto}.syncOk{color:#43d294}.syncWarn{color:#f0cf78}.syncBad{color:#ef5b75}.syncSmall{font-size:11px;color:#9fb3c4;line-height:1.45;margin-top:6px}.btn.blue{background:linear-gradient(180deg,#3478c7,#154875)}
+</style>
+</head>
+<body>
+<button class="hamb" id="btnOpenSide">☰ 選單</button>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">▣</div><div><h1>新北市噪音車管控監測平台</h1><p>中央陳情 × 市政信箱1999 × 500公尺熱區延伸 × 百大建議點位</p></div></div>
+    <div class="toolbar"><button class="btn gray" id="btnCollapse">收合</button><button class="btn" id="btnCity">全市定位</button><button class="btn gray" id="btnHelp">操作說明</button></div>
+    <div class="searchBox"><input id="searchInput" placeholder="搜尋行政區、路段、地址或排名…"><button id="btnSearch">搜尋</button></div>
+    <div class="quick"><button class="btn gray" id="presetBrief">簡報模式</button><button class="btn gray" id="presetGap">缺口模式</button><button class="btn gray" id="presetAll">分析模式</button></div>
+    <div class="kpis" id="kpis"></div>
+
+    <details class="section" open><summary>百大建議點位</summary>
+      <div class="hint">僅顯示路段、排行等級與綜合評分；缺口基準為500公尺。</div>
+      <div class="rankTools"><select id="rankLimit"><option value="20">前20名</option><option value="50">前50名</option><option value="100" selected>前100名</option></select><select id="gradeFilter"><option value="">全部分級</option><option value="S">S級</option><option value="A">A級</option><option value="B">B級</option><option value="C">C級</option></select></div>
+      <div class="hint" id="rankHint">點擊清單可定位地圖。</div>
+      <div class="rankList" id="rankListBox"></div>
+    </details>
+
+    <details class="section" open><summary>圖層開關</summary>
+      <div class="hint">用顏色區分資料來源，避免圖示過多造成地圖卡頓。</div>
+      <div class="chiprow"><span class="chip"><span class="dot" style="color:#5ba7ff;background:#5ba7ff"></span>固定｜中華電信</span><span class="chip"><span class="dot" style="color:#fff;background:#fff"></span>固定｜衛宇</span><span class="chip"><span class="dot" style="color:#49e6a4;background:#49e6a4"></span>移動｜衛宇</span><span class="chip"><span class="dot" style="color:#b88cff;background:#b88cff"></span>移動｜聯韻</span></div>
+      <div class="layerGrid" id="layerGrid">
+        <label class="layerCard"><input type="checkbox" checked data-layer="heat">陳情熱顯像</label>
+        <label class="layerCard"><input type="checkbox" checked data-layer="complaintBuffer">陳情熱區500公尺延伸</label>
+        <label class="layerCard"><input type="checkbox" data-layer="central">中央陳情點</label>
+        <label class="layerCard"><input type="checkbox" data-layer="complaintGap">500公尺缺口</label>
+        <label class="layerCard"><input type="checkbox" data-layer="local">市政信箱1999陳情點</label>
+        <label class="layerCard"><input type="checkbox" data-layer="police">警察稽查案件</label>
+        <label class="layerCard"><input type="checkbox" data-layer="mobileWeiYu">移動｜衛宇</label>
+        <label class="layerCard"><input type="checkbox" data-layer="mobileLienYun">移動｜聯韻</label>
+        <label class="layerCard"><input type="checkbox" data-layer="fixedChunghwa">固定｜中華電信</label>
+        <label class="layerCard"><input type="checkbox" data-layer="fixedWeiYu">固定｜衛宇</label>
+        <label class="layerCard"><input type="checkbox" data-layer="coverage">500公尺涵蓋圈</label>
+        <label class="layerCard"><input type="checkbox" data-layer="candidates">百大建議點位</label>
+      </div>
+    </details>
+
+    <details class="section" open><summary>地圖與篩選</summary>
+      <label class="hint">底圖樣式</label><select id="basemap"><option value="light">淺色地圖</option><option value="dark">深色戰情</option><option value="osm">街道路網</option><option value="sat">衛星影像</option></select>
+      <label class="hint">陳情熱顯版本</label><select id="heatMode"><option value="standard">標準熱顯｜藍黃紅</option><option value="soft">柔和版｜簡報底圖</option><option value="core">核心熱區｜強化紅區</option></select>
+      <label class="hint">行政區</label><select id="districtFilter"><option value="">全部行政區</option></select>
+      <label class="hint">年份</label><select id="yearFilter"><option value="">全部年份</option></select>
+    </details>
+
+    <details class="section importPanel" open><summary>資料交換中心</summary>
+      <button class="btn full green importLaunch" id="btnImportCenter">開啟匯入中心 Wizard</button>
+      <div class="exportGrid"><button class="btn gray" id="btnCandidateCsv">匯出百大建議點位</button><button class="btn gray" id="btnGapCsv">匯出500公尺缺口表</button><button class="btn gray" id="btnJson">匯出平台備份檔</button></div>
+      <p class="hint">匯入已改為大型引導式介面：拖曳 Excel/CSV/JSON → 健康度掃描 → 欄位配對 → 地址糾錯 → 確認匯入。支援匯入紀錄與一鍵復原。</p>
+    <div class="syncPanel">
+      <h2>Google Sheet 連動與百大排行重算</h2>
+      <div class="hint">部署到 Zeabur 後，使用下方按鍵測試後端與 Google Sheet 連線；同步成功後會自動讀取 Sheet 表單資料並重新計算前100大建議點位。</div>
+      <div class="syncGrid">
+        <button class="btn blue" id="btnApiHealth">測試系統 API</button>
+        <button class="btn blue" id="btnSheetTest">測試 Google Sheet</button>
+        <button class="btn green" id="btnSheetSetup">一鍵建立 Sheet 表單</button>
+        <button class="btn green" id="btnSheetSync">同步並重算百大</button>
+      </div>
+      <div class="syncGrid">
+        <button class="btn gray" id="btnOpenGoogleSheet">開啟 Google Sheet 表單</button>
+        <button class="btn gray" id="btnDownloadTemplate">下載固定匯入範本</button>
+        <button class="btn gray" id="btnExportRankXlsx">匯出百大排行 Excel</button>
+      </div>
+      <div id="syncStatus" class="syncStatus">尚未測試連線。</div>
+      <div class="syncSmall">Sheet 建議分頁：監測點位匯入、陳情案件匯入、百大排行輸出、系統設定。已新增一鍵開啟指定 Google Sheet 表單；資料欄位請維持範本表頭。</div>
+    </div>
+
+    </details>
+    <p class="hint quality" id="quality"></p>
+  </aside>
+  <main><div id="map"></div></main>
+</div>
+<div class="status"><button class="mapBtn" id="btnZoomIn">＋</button><button class="mapBtn" id="btnZoomOut">－</button><span class="pill" id="filterStatus">已載入資料</span><span class="pill" id="modeStatus">目前模式：分析模式</span></div>
+<div class="legend" id="legend"><h3>圖例</h3><div class="lg"><span class="dot" style="color:#46d8ff;background:#46d8ff"></span>中央陳情點</div><div class="lg"><span class="dot" style="color:#d8a5ff;background:#d8a5ff"></span>市政信箱1999陳情點</div><div class="lg"><span class="dot" style="color:#8fdcff;background:#8fdcff"></span>陳情熱區500公尺延伸</div><div class="lg"><span class="dot" style="color:#ff526f;background:#ff526f"></span>500公尺布點缺口</div><div class="lg"><span class="dot" style="color:#ffb24a;background:#ffb24a"></span>警察稽查案件</div><div class="lg"><span class="dot" style="color:#5ba7ff;background:#5ba7ff"></span>固定式｜中華電信</div><div class="lg"><span class="dot" style="color:#fff;background:#fff"></span>固定式｜衛宇</div><div class="lg"><span class="dot" style="color:#49e6a4;background:#49e6a4"></span>移動式｜衛宇</div><div class="lg"><span class="dot" style="color:#b88cff;background:#b88cff"></span>移動式｜聯韻</div><div class="lg"><span class="dot" style="color:#ff526f;background:#ff526f"></span>百大建議點位</div><button class="btn full gray" id="btnHideLegend">收合圖例</button></div><button class="legendToggle" id="btnShowLegend">顯示圖例</button>
+<div class="modal" id="helpModal"><div class="modalCard"><h2>操作說明</h2><div class="guideGrid"><div class="guide"><b>1｜先選模式</b><p>簡報模式適合投影，缺口模式聚焦500公尺未覆蓋陳情點，分析模式會開啟主要資料圖層。</p></div><div class="guide"><b>2｜看百大點位</b><p>左側清單可依前20、前50、前100與S/A/B/C分級切換，點一下會直接定位到地圖。</p></div><div class="guide"><b>3｜調整熱顯</b><p>標準熱顯看全貌，柔和版適合簡報截圖，核心熱區用來強調高密度區域；「陳情熱區500公尺延伸」可看每筆陳情向外擴散的影響範圍。</p></div><div class="guide"><b>4｜滾動更新</b><p>透過匯入中心可上傳 Excel/CSV/JSON，先掃描健康度，再進行欄位配對、地址糾錯與匯入復原。</p></div></div><button class="btn full" id="btnCloseHelp">我知道了</button></div></div>
+
+<div class="wizardModal" id="importWizard">
+  <div class="wizardShell">
+    <aside class="wizardSide">
+      <div><div class="wizardTitle">匯入中心</div><div class="wizardSub">大型引導式流程，先檢查、再配對、可糾錯、可復原。</div></div>
+      <div class="stepNav">
+        <button class="stepBtn active" data-step="1">1 拖曳上傳<span>Excel / CSV / JSON</span></button>
+        <button class="stepBtn" data-step="2">2 欄位配對<span>系統自動判讀，可手動修正</span></button>
+        <button class="stepBtn" data-step="3">3 地址糾錯<span>看文字，點地圖，補座標</span></button>
+        <button class="stepBtn" data-step="4">4 確認匯入<span>建立紀錄，可一鍵撤銷</span></button>
+      </div>
+      <div class="historyBox"><b>歷史匯入紀錄</b><p class="wizardSub">匯錯檔案不用怕，這裡有後悔藥。</p><div class="historyList" id="importHistoryList"></div></div>
+    </aside>
+    <section class="wizardMain">
+      <div class="wizardTop"><div><h2 id="wizardHeading">拖曳式檔案上傳</h2><div class="hint" id="wizardHint">請將檔案拖曳到下方區塊，或點擊選擇檔案。</div></div><button class="wizardClose" id="btnCloseImportWizard">關閉</button></div>
+      <div class="wizardContent">
+        <div class="wizardStep active" data-panel="1">
+          <input class="hiddenFile" type="file" id="importFile" accept=".xlsx,.xls,.csv,.json">
+          <div class="dropZone" id="dropZone"><div class="dropInner"><div class="dropIcon">⇪</div><h2>請將 Excel 檔案拖曳至此</h2><p class="hint">支援 .xlsx / .xls / .csv / .json。上傳後會先做資料健康度掃描，不會立刻寫入系統。</p><button class="btn green" id="btnPickFile">選擇檔案</button></div></div>
+          <div id="scanResult" style="display:none"><h2 style="margin-top:18px">資料健康度掃描</h2><div class="progress"><i id="scanBar"></i></div><div class="scanGrid"><div class="scanCard"><b id="scanTotal">0</b><span>共偵測資料</span></div><div class="scanCard"><b class="okText" id="scanExact">0</b><span>精準定位</span></div><div class="scanCard"><b class="warnText" id="scanFuzzy">0</b><span>地址模糊待確認</span></div></div><p class="hint" id="scanText"></p></div>
+        </div>
+        <div class="wizardStep" data-panel="2"><div class="mappingGrid"><div><h2>您的檔案欄位</h2><div class="mapCol" id="sourceFields"></div></div><div class="connectorCol" id="fieldConnectors"></div><div><h2>系統需要欄位</h2><div class="mapCol" id="systemFields"></div></div></div></div>
+        <div class="wizardStep" data-panel="3"><div class="splitFix"><div><h2>待處理清單</h2><p class="hint">點左側地址，再到右側地圖點一下正確位置；系統會自動跳下一筆。</p><div class="fixList" id="fixList"></div></div><div><h2>地址糾錯地圖</h2><div class="fixMap" id="correctionMap"></div></div></div></div>
+        <div class="wizardStep" data-panel="4"><div class="reviewGrid"><div class="reviewBox"><h2>匯入確認</h2><p id="reviewText" class="hint"></p><div id="reviewChips"></div><table class="miniTable" id="reviewTable"></table></div><div class="reviewBox"><h2>防呆與復原</h2><p class="hint">本次匯入會建立批次 ID。若匯錯檔案，可從左側「歷史匯入紀錄」直接撤銷該批次，不影響原始內建資料。</p><div class="scanCard"><b id="reviewBatchCount">0</b><span>即將寫入筆數</span></div></div></div></div>
+      </div>
+      <div class="wizardActions"><button class="btn gray" id="btnWizardPrev">上一步</button><button class="btn" id="btnWizardNext">下一步</button><button class="btn green" id="btnWizardCommit" style="display:none">確認匯入</button></div>
+    </section>
+  </div>
+</div>
+<script>
+let base = window.NOISE_DATA || {summary:{},points:[],candidates:[]};
+let extra = {points:[], candidates:[]};
+const store = 'ntpc_noise_v11';
+try{ extra = JSON.parse(localStorage.getItem(store) || '{"points":[],"candidates":[]}'); }catch(e){}
+const $ = id => document.getElementById(id);
+const GOOGLE_SHEET_FORM_URL = 'https://docs.google.com/spreadsheets/d/1WDKyCQJXIti67Wz4wH9MU8UB4Afht918tO25x5pY4jc/edit?gid=0#gid=0';
+const pts = () => [...(base.points||[]), ...(extra.points||[])];
+const candidates = () => (extra.candidates && extra.candidates.length) ? extra.candidates : (base.candidates||[]);
+const gapRows = () => pts().filter(p => (String(p.layer).includes('陳情') || String(p.layer).includes('市政信箱')) && p['布點缺口']==='是');
+const map = L.map('map',{zoomControl:false,preferCanvas:true}).setView([25.05,121.52],11);
+// 新北市 29 區行政區描邊圖層：置於底圖上方、資料點下方
+map.createPane('ntpcBoundaryPane');
+map.getPane('ntpcBoundaryPane').style.zIndex = 360;
+map.getPane('ntpcBoundaryPane').style.pointerEvents = 'auto';
+let ntpcBoundaryLayer = null;
+function districtNameOf(feature){
+  const p=feature?.properties||{};
+  return String(p.TOWNNAME||p.townname||p.NAME||p.name||'').trim();
+}
+function ntpcBoundaryStyle(feature){
+  const selected=String(document.getElementById('districtFilter')?.value||'').trim();
+  const name=districtNameOf(feature);
+  const active=selected && name===selected;
+  return {
+    pane:'ntpcBoundaryPane',
+    color:active?'#ffbd55':'#55c8ff',
+    weight:active?3.4:2.15,
+    opacity:active?1:.96,
+    fillColor:active?'#f4a43c':'#174878',
+    fillOpacity:active?.22:.07,
+    lineCap:'round',
+    lineJoin:'round',
+    className:'ntpc-district-boundary'
+  };
+}
+function syncBoundaryHighlight(){
+  if(!ntpcBoundaryLayer)return;
+  ntpcBoundaryLayer.setStyle(ntpcBoundaryStyle);
+}
+async function loadNtpcBoundaries(){
+  try{
+    const res=await fetch('https://cdn.jsdelivr.net/npm/taiwan-atlas/towns-10t.json');
+    if(!res.ok)throw new Error('行政區圖資讀取失敗');
+    const topology=await res.json();
+    const towns=topojson.feature(topology,topology.objects.towns);
+    const ntpc={type:'FeatureCollection',features:towns.features.filter(f=>String(f.properties?.COUNTYNAME||'').includes('新北'))};
+    ntpcBoundaryLayer=L.geoJSON(ntpc,{
+      pane:'ntpcBoundaryPane',
+      style:ntpcBoundaryStyle,
+      onEachFeature:(feature,layer)=>{
+        const name=districtNameOf(feature);
+        layer.bindTooltip(name,{sticky:true,direction:'top',opacity:.92,className:'ntpc-boundary-tooltip'});
+        layer.on({
+          mouseover:e=>{const selected=String(document.getElementById('districtFilter')?.value||'');if(!selected||name!==selected)e.target.setStyle({weight:3,color:'#9be8ff',fillOpacity:.13});},
+          mouseout:()=>syncBoundaryHighlight(),
+          click:()=>{const filter=document.getElementById('districtFilter');if(filter){filter.value=name;filter.dispatchEvent(new Event('change'));} map.fitBounds(layer.getBounds(),{padding:[28,28],maxZoom:13});}
+        });
+      }
+    }).addTo(map);
+    ntpcBoundaryLayer.bringToBack();
+  }catch(err){console.warn('新北市行政區描邊載入失敗：',err);}
+}
+loadNtpcBoundaries();
+L.control.zoom({position:'bottomleft'}).addTo(map);
+const tiles = {
+  light:L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20}),
+  dark:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20}),
+  osm:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20}),
+  sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})
+};
+tiles.light.addTo(map);
+const groups={heat:L.layerGroup(),complaintBuffer:L.layerGroup(),central:L.layerGroup(),local:L.layerGroup(),complaintGap:L.layerGroup(),police:L.layerGroup(),mobileWeiYu:L.layerGroup(),mobileLienYun:L.layerGroup(),fixedChunghwa:L.layerGroup(),fixedWeiYu:L.layerGroup(),coverage:L.layerGroup(),candidates:L.layerGroup()};
+Object.values(groups).forEach(g=>g.addTo(map));
+const fieldName={layer:'資料圖層',subtype:'資料類型',year:'年份',vendor:'廠商',district:'行政區',road:'路段',address:'地址',lat:'緯度',lng:'經度','案件量':'案件量','中央檢舉量':'中央檢舉量','市政信箱量':'市政信箱量','超標車輛':'超標車輛','夜間案件':'夜間案件','最近架設點距離m':'最近架設點距離（公尺）','布點缺口':'布點缺口','500m內固定點':'500公尺內固定點','500公尺內固定點':'500公尺內固定點','500m內移動點':'500公尺內移動點','500公尺內移動點':'500公尺內移動點',geo_source:'座標來源',score:'綜合分數',grade:'分級',rank:'排名',gap_level:'布點狀態',reason:'建議理由'};
+function displayValue(k,v){ if(k==='geo_source'){ if(v==='exact')return '精準座標'; if(v==='approx')return '近似座標'; } return v; }
+function layerChecked(k){const cb=document.querySelector(`[data-layer="${k}"]`);return !cb || cb.checked;}
+function setLayer(k,val){const cb=document.querySelector(`[data-layer="${k}"]`); if(cb) cb.checked=val;}
+function camColor(p){ if(String(p.layer).includes('固定')&&p.vendor==='中華電信')return '#5ba7ff'; if(String(p.layer).includes('固定')&&p.vendor==='衛宇')return '#ffffff'; if(String(p.layer).includes('移動')&&p.vendor==='衛宇')return '#49e6a4'; if(String(p.layer).includes('移動')&&p.vendor==='聯韻')return '#b88cff'; return '#46d8ff'; }
+function monitorIcon(p){const color=camColor(p), label=String(p.layer).includes('固定')?'固':'移';return L.divIcon({className:'monitorPinWrap',html:`<div class="pinDot" style="--pin:${color}"><span class="dotLabel">${label}</span></div>`,iconSize:[22,28],iconAnchor:[11,24],popupAnchor:[0,-22]});}
+function pointColor(p){if(p.layer==='噪音檢舉網中央陳情點')return '#46d8ff'; if(String(p.layer).includes('市政信箱'))return '#2ed3ff'; if(String(p.layer).includes('警察'))return '#ffb24a'; return camColor(p);}
+function groupOf(p){if(p.layer==='噪音檢舉網中央陳情點')return groups.central;if(String(p.layer).includes('市政信箱'))return groups.local;if(String(p.layer).includes('警察'))return groups.police;if(String(p.layer).includes('移動')&&p.vendor==='衛宇')return groups.mobileWeiYu;if(String(p.layer).includes('移動')&&p.vendor==='聯韻')return groups.mobileLienYun;if(String(p.layer).includes('固定')&&p.vendor==='中華電信')return groups.fixedChunghwa;if(String(p.layer).includes('固定')&&p.vendor==='衛宇')return groups.fixedWeiYu;return groups.central;}
+function keyOfGroup(g){return Object.keys(groups).find(k=>groups[k]===g);}
+function popup(p){const ks=['layer','subtype','year','vendor','district','road','address','案件量','中央檢舉量','市政信箱量','超標車輛','夜間案件','最近架設點距離m','布點缺口','500m內固定點','500m內移動點','geo_source'];return `<b>${p.layer||'資料點'}</b><br>${p.address||''}<table class="tbl">`+ks.filter(k=>p[k]!==undefined&&p[k]!==''&&p[k]!=null).map(k=>`<tr><th>${fieldName[k]||k}</th><td>${displayValue(k,p[k])}</td></tr>`).join('')+'</table>';}
+function heatOptions(){const m=$('heatMode').value;if(m==='soft')return {radius:34,blur:34,minOpacity:.18,gradient:{.25:'#5ba7ff',.55:'#76f7ff',.8:'#ffe889',1:'#ffb24a'}};if(m==='core')return {radius:23,blur:16,minOpacity:.35,gradient:{.2:'#1d4ed8',.45:'#06b6d4',.65:'#facc15',.82:'#fb923c',1:'#ef233c'}};return {radius:28,blur:22,minOpacity:.25,gradient:{.25:'#306cff',.45:'#21dfff',.65:'#fff05d',.85:'#ff9038',1:'#ff315f'}};}
+function currentKeyword(){return $('searchInput').value.trim().toLowerCase();}
+function matchKeyword(obj){const q=currentKeyword(); if(!q) return true; return ['district','road','address','layer','vendor','year','rank','grade'].some(k=>String(obj[k]??'').toLowerCase().includes(q));}
+function selectedDistrict(){return $('districtFilter').value;}
+function selectedYear(){return $('yearFilter').value;}
+function matchMapFilters(obj,{requireYearWhenSelected=true}={}){
+  const d=selectedDistrict(), y=selectedYear();
+  const objDistrict=String(obj.district||'');
+  const objYear=String(obj.year||'');
+  if(d && !objDistrict.includes(d)) return false;
+  if(y){
+    if(!objYear) return !requireYearWhenSelected;
+    return objYear===String(y);
+  }
+  return true;
+}
+function filteredPoints(){return pts().filter(p=>matchMapFilters(p)&&matchKeyword(p));}
+function filteredCandidates(){const q=currentKeyword(), g=$('gradeFilter').value;return candidates().filter(c=>matchMapFilters(c)&&(!g||c.grade===g)&&(!q||matchKeyword(c))).slice(0,+$('rankLimit').value);}
+function render(){
+  Object.values(groups).forEach(g=>g.clearLayers());
+  const on={heat:layerChecked('heat'),complaintBuffer:layerChecked('complaintBuffer'),central:layerChecked('central'),local:layerChecked('local'),complaintGap:layerChecked('complaintGap'),police:layerChecked('police'),mobileWeiYu:layerChecked('mobileWeiYu'),mobileLienYun:layerChecked('mobileLienYun'),fixedChunghwa:layerChecked('fixedChunghwa'),fixedWeiYu:layerChecked('fixedWeiYu'),coverage:layerChecked('coverage'),candidates:layerChecked('candidates')};
+  const heat=[]; let visible=0;
+  filteredPoints().forEach(p=>{
+    if(!p.lat||!p.lng) return;
+    if(on.heat && (String(p.layer).includes('陳情')||String(p.layer).includes('警察'))) heat.push([+p.lat,+p.lng,String(p.layer).includes('警察')?.45:.78]);
+    if(on.complaintBuffer && (String(p.layer).includes('中央陳情')||String(p.layer).includes('市政信箱'))) L.circle([p.lat,p.lng],{radius:500,color:String(p.layer).includes('市政信箱')?'#d8a5ff':'#46d8ff',weight:1,opacity:.16,fillOpacity:.035,interactive:false}).addTo(groups.complaintBuffer);
+    if(String(p.layer).includes('聲音照相監測點位')){
+      const g=groupOf(p), key=keyOfGroup(g);
+      if(on[key]){ L.marker([p.lat,p.lng],{icon:monitorIcon(p),keyboard:false,riseOnHover:false}).bindPopup(popup(p)).addTo(g); visible++; }
+      if(on.coverage) L.circle([p.lat,p.lng],{radius:500,color:'#68d9ff',weight:1,opacity:.20,fillOpacity:.025,interactive:false}).addTo(groups.coverage);
+    }else{
+      const g=groupOf(p), key=keyOfGroup(g);
+      if(on[key]){ L.circleMarker([p.lat,p.lng],{radius:String(p.layer).includes('警察')?5:4,color:pointColor(p),fillColor:pointColor(p),fillOpacity:.82,weight:1}).bindPopup(popup(p)).addTo(g); visible++; }
+    }
+    if(on.complaintGap && (String(p.layer).includes('中央陳情')||String(p.layer).includes('市政信箱')) && p['布點缺口']==='是') L.circleMarker([p.lat,p.lng],{radius:8,color:'#ff526f',fillColor:'#ff526f',fillOpacity:.35,weight:2}).bindPopup(popup(p)).addTo(groups.complaintGap);
+  });
+  if(on.heat && heat.length) L.heatLayer(heat,heatOptions()).addTo(groups.heat);
+  if(on.candidates){filteredCandidates().forEach(c=>{const html=`<div class="target" style="width:24px;height:24px;border:1.5px solid #ef5b75;border-radius:50%;background:#ef5b7530;display:grid;place-items:center;color:white;font-weight:900;font-size:9px;box-shadow:0 0 5px #ef5b7566">${c.rank}</div>`;L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html,iconSize:[24,24],iconAnchor:[12,12]}),keyboard:false}).bindPopup(`<b>第${c.rank}名｜${c.grade}級建議點位</b><br>${c.address||''}<br>綜合分數：${c.score}<br>布點狀態：${c.gap_level}<br>最近架設點距離：${c.最近架設點距離m}公尺<br>${c.reason||''}`).addTo(groups.candidates);visible++;});}
+  drawRankList(); drawKpis(visible); updateStatus(visible);
+}
+function drawKpis(visible){const s=base.summary||{};$('kpis').innerHTML=`<div class="kpi"><b>${s.central_complaint_count??0}</b><span>中央陳情點</span></div><div class="kpi"><b>${s.local_1999_count??0}</b><span>市政信箱1999</span></div><div class="kpi"><b>${s.monitor_count??0}</b><span>既有架設點</span></div><div class="kpi"><b>${s.complaint_gap_count??0}</b><span>500公尺缺口</span></div><div class="kpi"><b>${visible}</b><span>目前顯示圖徵</span></div>`;$('quality').textContent=`座標來源：精準 ${s.geo_exact_count??0} 筆｜近似 ${s.geo_approx_count??0} 筆`;}
+
+function routeName(c){
+  const d=(c.district||'').trim();
+  let r=(c.road||'').trim();
+  if(!r){
+    const a=String(c.address||'').replace(d,'').trim();
+    const m=a.match(/([^，,。\s]{1,12}(路|街|大道|巷|段))/);
+    r=m?m[1]:(a.slice(0,18)||'未命名路段');
+  }
+  return (d?d+'｜':'')+r;
+}
+function drawRankList(){const rows=filteredCandidates();$('rankHint').textContent=`目前顯示 ${rows.length} 筆建議點位；點擊可定位。`;$('rankListBox').innerHTML=rows.map(c=>`<div class="rankItem" data-rank="${c.rank}" onclick="focusCandidate(${c.rank})"><div class="no">第${c.rank}名<br><span class="tag">${c.grade}級</span></div><div><div class="addr">${routeName(c)}</div><div class="meta">排行等級：${c.grade}｜綜合評分：${c.score}</div></div><div class="score">${c.score}</div></div>`).join('') || '<p class="hint">查無符合條件的百大點位。</p>';}
+function focusCandidate(rank){const c=candidates().find(x=>+x.rank===+rank);if(!c)return;map.setView([c.lat,c.lng],16);document.querySelectorAll('.rankItem').forEach(x=>x.classList.remove('active'));const item=document.querySelector(`.rankItem[data-rank="${rank}"]`);if(item)item.classList.add('active');}
+function updateStatus(visible){const d=$('districtFilter').value||'全市', y=$('yearFilter').value||'全部年份';$('filterStatus').innerHTML=`篩選：<strong>${d}</strong>｜<strong>${y}</strong>｜符合條件顯示 ${visible} 筆`;}
+function initFilters(){const p=pts();$('districtFilter').innerHTML='<option value="">全部行政區</option>'+[...new Set(p.map(x=>x.district).filter(Boolean))].sort().map(d=>`<option>${d}</option>`).join('');$('yearFilter').innerHTML='<option value="">全部年份</option>'+[...new Set(p.map(x=>x.year).filter(Boolean))].sort().map(y=>`<option>${y}</option>`).join('');}
+function applyPreset(name){
+  if(name==='brief'){['heat','complaintBuffer','central','local','complaintGap','candidates'].forEach(k=>setLayer(k,true));['police','coverage','mobileWeiYu','mobileLienYun','fixedChunghwa','fixedWeiYu'].forEach(k=>setLayer(k,false));$('heatMode').value='soft';$('rankLimit').value='20';$('modeStatus').textContent='目前模式：簡報模式';}
+  if(name==='gap'){['heat','complaintBuffer','central','local','complaintGap','coverage','candidates','fixedChunghwa','fixedWeiYu','mobileWeiYu','mobileLienYun'].forEach(k=>setLayer(k,true));['police'].forEach(k=>setLayer(k,false));$('heatMode').value='core';$('rankLimit').value='50';$('modeStatus').textContent='目前模式：缺口模式';}
+  if(name==='all'){Object.keys(groups).forEach(k=>setLayer(k,true));setLayer('coverage',false);$('heatMode').value='standard';$('rankLimit').value='100';$('modeStatus').textContent='目前模式：分析模式';}
+  render();
+}
+function csv(rows){if(!rows.length)return '\ufeff';const keys=Object.keys(rows[0]);return '\ufeff'+keys.map(k=>fieldName[k]||k).join(',')+'\n'+rows.map(r=>keys.map(k=>'"'+String(displayValue(k,r[k])??'').replaceAll('"','""')+'"').join(',')).join('\n');}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href);}
+function downloadCSV(name,rows){download(name,csv(rows),'text/csv;charset=utf-8');}
+function downloadJSON(){download('新北市噪音車平台備份檔.json',JSON.stringify({base,extra},null,2),'application/json;charset=utf-8');}
+function normalizeHeader(h){return String(h||'').trim().replace(/^\ufeff/,'');}
+function getVal(row,names){for(const n of names){if(row[n]!==undefined&&row[n]!==null&&String(row[n]).trim()!=='')return row[n];}return '';}
+function parseCSV(text){
+  const rows=[]; let cur='', row=[], q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i], nx=text[i+1];
+    if(ch==='"' && q && nx==='"'){cur+='"';i++;continue;}
+    if(ch==='"'){q=!q;continue;}
+    if(ch===','&&!q){row.push(cur);cur='';continue;}
+    if((ch==='\n'||ch==='\r')&&!q){if(ch==='\r'&&nx==='\n')i++;row.push(cur); if(row.some(x=>String(x).trim()!==''))rows.push(row); row=[]; cur=''; continue;}
+    cur+=ch;
+  }
+  row.push(cur); if(row.some(x=>String(x).trim()!==''))rows.push(row);
+  const head=(rows.shift()||[]).map(normalizeHeader);
+  return rows.map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
+}
+function csvRowsToPoints(rows, filename){
+  const is1999 = /1999|市政信箱/.test(filename) || rows.some(r=>/1999|市政信箱/.test(String(getVal(r,['資料圖層','圖層','layer','來源','source']))));
+  return rows.map((r,i)=>{
+    const lat=parseFloat(getVal(r,['緯度','lat','latitude','LAT','Y','y']));
+    const lng=parseFloat(getVal(r,['經度','lng','lon','longitude','LNG','X','x']));
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)) return null;
+    const layerRaw=getVal(r,['資料圖層','圖層','layer']);
+    const layer = is1999 ? '市政信箱1999陳情點' : (layerRaw || '匯入資料點');
+    return {
+      id:'IMP'+Date.now()+'_'+i, layer, subtype:is1999?'市政信箱1999':'匯入資料', source:filename,
+      year:getVal(r,['年份','年度','year']), vendor:getVal(r,['廠商','vendor']), district:getVal(r,['行政區','區別','district']), road:getVal(r,['路段','地點','road']),
+      address:getVal(r,['地址','地點','陳情地點','address']), date:getVal(r,['日期','陳情日期','date']), lat, lng,
+      geo_source:'匯入座標', 案件量:Number(getVal(r,['案件量','件數','數量','count'])||1), 中央檢舉量:is1999?0:Number(getVal(r,['中央檢舉量'])||0), 市政信箱量:is1999?Number(getVal(r,['案件量','件數','數量','count'])||1):Number(getVal(r,['市政信箱量'])||0), 夜間案件:Number(getVal(r,['夜間案件'])||0), 布點缺口:getVal(r,['布點缺口'])||''
+    };
+  }).filter(Boolean);
+}
+
+const importHistoryStore = 'ntpc_noise_import_history_v1';
+let importHistory=[]; try{importHistory=JSON.parse(localStorage.getItem(importHistoryStore)||'[]')}catch(e){importHistory=[]}
+let wiz={step:1,file:null,filename:'',rows:[],headers:[],mapping:{},points:[],invalid:[],selectedFix:0,fixMap:null,fixMarker:null,batchId:''};
+const requiredFields=[
+  {key:'address',label:'地址 / 陳情地點',aliases:['地址','地點','陳情地點','案發地點','發生地點','road','address']},
+  {key:'count',label:'案件量 / 件數',aliases:['案件量','件數','數量','報案數','陳情數','count']},
+  {key:'lat',label:'緯度',aliases:['緯度','lat','latitude','LAT','Y','y']},
+  {key:'lng',label:'經度',aliases:['經度','lng','lon','longitude','LNG','X','x']},
+  {key:'district',label:'行政區',aliases:['行政區','區別','district']},
+  {key:'year',label:'年份',aliases:['年份','年度','year']},
+  {key:'layer',label:'資料圖層 / 來源',aliases:['資料圖層','圖層','來源','source','layer']}
+];
+const districtCenters={'板橋區':[25.014,121.463],'三重區':[25.061,121.488],'中和區':[24.999,121.499],'永和區':[25.010,121.515],'新莊區':[25.037,121.450],'新店區':[24.967,121.542],'土城區':[24.973,121.443],'蘆洲區':[25.085,121.473],'汐止區':[25.064,121.657],'樹林區':[24.991,121.421],'淡水區':[25.171,121.443],'三峽區':[24.934,121.370],'林口區':[25.078,121.391],'五股區':[25.083,121.438],'泰山區':[25.058,121.432],'鶯歌區':[24.956,121.352],'八里區':[25.145,121.399],'瑞芳區':[25.108,121.805],'深坑區':[25.002,121.616],'石碇區':[24.991,121.658],'坪林區':[24.935,121.711],'三芝區':[25.258,121.501],'石門區':[25.291,121.567],'金山區':[25.221,121.637],'萬里區':[25.181,121.689],'平溪區':[25.025,121.738],'雙溪區':[24.996,121.833],'貢寮區':[25.022,121.908],'烏來區':[24.865,121.551]};
+function saveHistory(){localStorage.setItem(importHistoryStore,JSON.stringify(importHistory.slice(0,30)));}
+function renderHistory(){const box=$('importHistoryList'); if(!box)return; box.innerHTML=importHistory.length?importHistory.map(h=>`<div class="historyItem"><b>${h.filename}</b><br>${h.time}<br>匯入者：${h.user||'本機使用者'}｜${h.count} 筆<button onclick="rollbackImport('${h.batchId}')">↩️ 撤銷匯入</button></div>`).join(''):'<p class="hint">尚無匯入紀錄。</p>';}
+function rollbackImport(batchId){const h=importHistory.find(x=>x.batchId===batchId); if(!h)return; if(!confirm(`確定撤銷「${h.filename}」這批 ${h.count} 筆資料？`))return; extra.points=(extra.points||[]).filter(p=>p.batch_id!==batchId); importHistory=importHistory.filter(x=>x.batchId!==batchId); localStorage.setItem(store,JSON.stringify(extra)); saveHistory(); initFilters(); render(); renderHistory(); alert('已撤銷該批匯入資料。');}
+function openWizard(){resetWizard(false); $('importWizard').classList.add('show'); renderHistory(); setWizardStep(1);}
+function closeWizard(){ $('importWizard').classList.remove('show'); }
+function resetWizard(clearFile=true){wiz={step:1,file:clearFile?null:wiz.file,filename:'',rows:[],headers:[],mapping:{},points:[],invalid:[],selectedFix:0,fixMap:wiz.fixMap||null,fixMarker:wiz.fixMarker||null,batchId:''}; ['scanResult'].forEach(id=>{const el=$(id); if(el)el.style.display='none'}); if($('scanBar'))$('scanBar').style.width='0%';}
+function setWizardStep(n){wiz.step=Math.max(1,Math.min(4,n)); document.querySelectorAll('.stepBtn').forEach(b=>b.classList.toggle('active',+b.dataset.step===wiz.step)); document.querySelectorAll('.wizardStep').forEach(p=>p.classList.toggle('active',+p.dataset.panel===wiz.step)); const heads={1:'拖曳式檔案上傳',2:'智慧欄位配對',3:'地址糾錯地圖',4:'確認匯入與復原'}; const hints={1:'先做資料健康度掃描，讓承辦人知道這批資料有多少能直接定位。',2:'系統會自動配對常見欄位名稱；不確定的欄位可用下拉選單修正。',3:'定位失敗或缺少座標的資料，可用點地圖方式快速補座標。',4:'確認後才寫入平台，並建立匯入紀錄供一鍵撤銷。'}; $('wizardHeading').textContent=heads[wiz.step]; $('wizardHint').textContent=hints[wiz.step]; $('btnWizardPrev').style.display=wiz.step===1?'none':'inline-block'; $('btnWizardNext').style.display=wiz.step===4?'none':'inline-block'; $('btnWizardCommit').style.display=wiz.step===4?'inline-block':'none'; if(wiz.step===2)renderMapping(); if(wiz.step===3)renderCorrection(); if(wiz.step===4)renderReview();}
+function readFileAsArrayBuffer(file){return new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsArrayBuffer(file);});}
+function readFileAsText(file){return new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsText(file,'utf-8');});}
+async function handleWizardFile(file){resetWizard(); wiz.file=file; wiz.filename=file.name; try{let rows=[]; const lower=file.name.toLowerCase(); if(lower.endsWith('.json')){const txt=await readFileAsText(file); const o=JSON.parse(txt); rows=(o.points||o.extra?.points||[]); if(o.candidates)wiz.importCandidates=o.candidates;}else if(lower.endsWith('.csv')){rows=parseCSV(await readFileAsText(file));}else if(lower.endsWith('.xlsx')||lower.endsWith('.xls')){if(!window.XLSX)throw new Error('Excel 解析套件尚未載入，請確認網路連線後重新開啟檔案。'); const wb=XLSX.read(await readFileAsArrayBuffer(file),{type:'array'}); const ws=wb.Sheets[wb.SheetNames[0]]; rows=XLSX.utils.sheet_to_json(ws,{defval:''});}else{throw new Error('不支援的檔案格式');} wiz.rows=rows; wiz.headers=Object.keys(rows[0]||{}).map(normalizeHeader); autoMapping(); buildPointsFromMapping(false); animateScan();}catch(e){alert('檔案讀取失敗：'+e.message);} }
+function autoMapping(){wiz.mapping={}; for(const f of requiredFields){const hit=wiz.headers.find(h=>f.aliases.some(a=>String(h).toLowerCase()===String(a).toLowerCase()))||wiz.headers.find(h=>f.aliases.some(a=>String(h).includes(a))); if(hit)wiz.mapping[f.key]=hit;}}
+function mappedVal(r,key){const h=wiz.mapping[key]; return h? r[h] : '';}
+function inferDistrict(txt){txt=String(txt||''); return Object.keys(districtCenters).find(d=>txt.includes(d)) || '';}
+function buildPointsFromMapping(includeFixed=true){const is1999=/1999|市政信箱/.test(wiz.filename)||wiz.rows.some(r=>/1999|市政信箱/.test(String(mappedVal(r,'layer')))); wiz.batchId=wiz.batchId||('BATCH_'+Date.now()); wiz.points=[]; wiz.invalid=[]; wiz.rows.forEach((r,i)=>{let lat=parseFloat(mappedVal(r,'lat')), lng=parseFloat(mappedVal(r,'lng')); const address=String(mappedVal(r,'address')||r.address||'').trim(); const district=String(mappedVal(r,'district')||inferDistrict(address)).trim(); const valid=Number.isFinite(lat)&&Number.isFinite(lng); if(!valid && includeFixed && r.__fixedLat && r.__fixedLng){lat=+r.__fixedLat; lng=+r.__fixedLng;} const layerRaw=mappedVal(r,'layer'); const layer=is1999?'市政信箱1999陳情點':(layerRaw||'匯入資料點'); const pt={id:'IMP'+Date.now()+'_'+i,batch_id:wiz.batchId,layer,subtype:is1999?'市政信箱1999':'匯入資料',source:wiz.filename,year:mappedVal(r,'year'),vendor:getVal(r,['廠商','vendor']),district,road:getVal(r,['路段','road']),address,date:getVal(r,['日期','陳情日期','date']),lat,lng,geo_source:valid?'匯入座標':'人工點選座標','案件量':Number(mappedVal(r,'count')||1),中央檢舉量:is1999?0:Number(getVal(r,['中央檢舉量'])||0),市政信箱量:is1999?Number(mappedVal(r,'count')||1):Number(getVal(r,['市政信箱量'])||0),夜間案件:Number(getVal(r,['夜間案件'])||0),布點缺口:getVal(r,['布點缺口'])||''}; if(Number.isFinite(lat)&&Number.isFinite(lng))wiz.points.push(pt); else wiz.invalid.push({i,row:r,address:address||JSON.stringify(r).slice(0,80),district});});}
+function animateScan(){buildPointsFromMapping(false); $('scanResult').style.display='block'; $('scanBar').style.width='18%'; setTimeout(()=>$('scanBar').style.width='100%',120); const total=wiz.rows.length, exact=wiz.points.length, fuzzy=Math.max(0,total-exact); $('scanTotal').textContent=total.toLocaleString(); $('scanExact').textContent=exact.toLocaleString(); $('scanFuzzy').textContent=fuzzy.toLocaleString(); $('scanText').innerHTML=`已讀取「${wiz.filename}」。共偵測到 <b>${total.toLocaleString()}</b> 筆資料。✅ ${exact.toLocaleString()} 筆精準定位｜⚠️ ${fuzzy.toLocaleString()} 筆地址模糊待確認。`;}
+function renderMapping(){const opts='<option value="">— 不匯入此欄位 —</option>'+wiz.headers.map(h=>`<option>${h}</option>`).join(''); $('sourceFields').innerHTML=wiz.headers.map(h=>`<div class="mapCard">${h}</div>`).join('')||'<p class="hint">請先上傳檔案。</p>'; $('fieldConnectors').innerHTML=requiredFields.map(f=>wiz.mapping[f.key]?'<div>━━━</div>':'<div class="warnText">⋯⋯</div>').join(''); $('systemFields').innerHTML=requiredFields.map(f=>`<div class="mapCard ${wiz.mapping[f.key]?'good':'warn'}"><b>${f.label}</b><select class="fieldSelect" data-mapkey="${f.key}">${opts}</select></div>`).join(''); document.querySelectorAll('[data-mapkey]').forEach(sel=>{sel.value=wiz.mapping[sel.dataset.mapkey]||''; sel.onchange=()=>{wiz.mapping[sel.dataset.mapkey]=sel.value; buildPointsFromMapping(false); renderMapping();};});}
+function renderCorrection(){buildPointsFromMapping(true); const fixed=wiz.rows.filter(r=>r.__fixedLat&&r.__fixedLng).length; $('fixList').innerHTML=wiz.invalid.length?wiz.invalid.map((x,idx)=>`<div class="fixItem ${idx===wiz.selectedFix?'active':''}" onclick="selectFix(${idx})"><b>${idx+1}. ${x.district||'未判定行政區'}</b><br>${x.address}<br><span class="hint">點選後在右側地圖 Drop a pin</span></div>`).join(''):`<div class="fixItem done"><b>已無待糾錯資料</b><br>目前已有 ${fixed} 筆由人工點選補座標。</div>`; setTimeout(initCorrectionMap,80);}
+function selectFix(idx){wiz.selectedFix=idx; renderCorrection(); focusFixMap();}
+function initCorrectionMap(){if(!$('correctionMap') || !$('importWizard').classList.contains('show'))return; if(!wiz.fixMap){wiz.fixMap=L.map('correctionMap',{zoomControl:true}).setView([25.05,121.52],11); L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20}).addTo(wiz.fixMap); wiz.fixMap.on('click',e=>applyPinToCurrent(e.latlng));} setTimeout(()=>wiz.fixMap.invalidateSize(),80); focusFixMap();}
+function focusFixMap(){if(!wiz.fixMap || !wiz.invalid.length)return; const cur=wiz.invalid[wiz.selectedFix]||wiz.invalid[0]; const center=districtCenters[cur.district]||[25.05,121.52]; wiz.fixMap.setView(center, cur.district?14:11);}
+function applyPinToCurrent(latlng){if(!wiz.invalid.length)return; const cur=wiz.invalid[wiz.selectedFix]; cur.row.__fixedLat=latlng.lat; cur.row.__fixedLng=latlng.lng; if(wiz.fixMarker)wiz.fixMap.removeLayer(wiz.fixMarker); wiz.fixMarker=L.marker([latlng.lat,latlng.lng]).addTo(wiz.fixMap).bindPopup('已補上座標').openPopup(); buildPointsFromMapping(true); wiz.selectedFix=Math.min(wiz.selectedFix, Math.max(0,wiz.invalid.length-1)); renderCorrection();}
+function renderReview(){buildPointsFromMapping(true); const fuzzy=wiz.invalid.length; const fixed=wiz.rows.filter(r=>r.__fixedLat&&r.__fixedLng).length; $('reviewText').innerHTML=`檔案：<b>${wiz.filename||'尚未選擇'}</b><br>可寫入 ${wiz.points.length.toLocaleString()} 筆；仍有 ${fuzzy.toLocaleString()} 筆缺少座標，將暫不匯入。`; $('reviewChips').innerHTML=`<span class="pill2 okText">✅ 可匯入 ${wiz.points.length}</span><span class="pill2 warnText">⚠️ 待確認 ${fuzzy}</span><span class="pill2">📍 人工修正 ${fixed}</span>`; $('reviewBatchCount').textContent=wiz.points.length.toLocaleString(); $('reviewTable').innerHTML='<tr><th>地址</th><th>行政區</th><th>座標</th></tr>'+wiz.points.slice(0,8).map(p=>`<tr><td>${p.address||'-'}</td><td>${p.district||'-'}</td><td>${(+p.lat).toFixed(5)}, ${(+p.lng).toFixed(5)}</td></tr>`).join('');}
+function commitWizardImport(){buildPointsFromMapping(true); if(!wiz.points.length){alert('沒有可匯入的有效座標資料。');return;} extra.points=[...(extra.points||[]),...wiz.points]; if(wiz.importCandidates?.length)extra.candidates=wiz.importCandidates; localStorage.setItem(store,JSON.stringify(extra)); importHistory.unshift({batchId:wiz.batchId,filename:wiz.filename,time:new Date().toLocaleString('zh-TW'),user:'本機使用者',count:wiz.points.length}); saveHistory(); initFilters(); render(); renderHistory(); alert(`匯入完成：${wiz.points.length.toLocaleString()} 筆資料已寫入平台。`); closeWizard();}
+function handleImport(){openWizard();}
+['districtFilter','yearFilter','rankLimit','gradeFilter','heatMode'].forEach(id=>$(id).addEventListener('change',()=>{render();syncBoundaryHighlight();}));
+document.querySelectorAll('[data-layer]').forEach(cb=>cb.addEventListener('change',render));
+$('basemap').addEventListener('change',()=>{Object.values(tiles).forEach(t=>map.removeLayer(t));tiles[$('basemap').value].addTo(map);});
+$('btnCollapse').onclick=()=>document.body.classList.add('collapsed'); $('btnOpenSide').onclick=()=>document.body.classList.remove('collapsed');
+$('btnCity').onclick=()=>map.setView([25.05,121.52],11); $('btnZoomIn').onclick=()=>map.zoomIn(); $('btnZoomOut').onclick=()=>map.zoomOut();
+$('btnHelp').onclick=()=>$('helpModal').classList.add('show'); $('btnCloseHelp').onclick=()=>$('helpModal').classList.remove('show'); $('helpModal').addEventListener('click',e=>{if(e.target.id==='helpModal')$('helpModal').classList.remove('show')});
+$('btnHideLegend').onclick=()=>$('legend').classList.add('hidden'); $('btnShowLegend').onclick=()=>$('legend').classList.remove('hidden');
+$('btnSearch').onclick=render; $('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')render();}); $('searchInput').addEventListener('input',()=>{clearTimeout(window.__searchTimer);window.__searchTimer=setTimeout(render,250);});
+$('presetBrief').onclick=()=>applyPreset('brief'); $('presetGap').onclick=()=>applyPreset('gap'); $('presetAll').onclick=()=>applyPreset('all');
+$('btnCandidateCsv').onclick=()=>downloadCSV('百大建議點位_全中文欄位.csv',candidates()); $('btnGapCsv').onclick=()=>downloadCSV('陳情點_500公尺布點缺口分析.csv',gapRows()); $('btnJson').onclick=downloadJSON;
+$('btnImportCenter').onclick=handleImport; $('btnCloseImportWizard').onclick=closeWizard; $('btnPickFile').onclick=()=>$('importFile').click(); $('importFile').addEventListener('change',e=>{if(e.target.files[0])handleWizardFile(e.target.files[0]);});
+$('btnWizardPrev').onclick=()=>setWizardStep(wiz.step-1); $('btnWizardNext').onclick=()=>{if(wiz.step===1&&!wiz.rows.length){alert('請先上傳檔案。');return;} if(wiz.step===2){buildPointsFromMapping(false);} setWizardStep(wiz.step+1);}; $('btnWizardCommit').onclick=commitWizardImport;
+document.querySelectorAll('.stepBtn').forEach(b=>b.onclick=()=>{const n=+b.dataset.step; if(n>1&&!wiz.rows.length){alert('請先上傳檔案。');return;} setWizardStep(n);});
+const dz=$('dropZone'); dz.addEventListener('click',e=>{if(e.target.id!=='btnPickFile')$('importFile').click();}); ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');})); ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');})); dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0]; if(f)handleWizardFile(f);});
+renderHistory(); initFilters(); render();
+
+async function apiCall(path, opts={}){
+  const res = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
+  const ct = res.headers.get('content-type') || '';
+  const body = ct.includes('application/json') ? await res.json() : await res.text();
+  if(!res.ok) throw new Error(typeof body==='string'?body:(body.error||JSON.stringify(body)));
+  return body;
+}
+function setSyncStatus(msg, cls=''){
+  const el=$('syncStatus'); if(!el)return;
+  el.className='syncStatus '+cls; el.textContent=msg;
+}
+function applyServerData(payload){
+  if(!payload || !payload.data)return;
+  base = payload.data;
+  extra = {points:[], candidates:[]};
+  initFilters(); render();
+  setSyncStatus(`同步完成：資料點 ${pts().length.toLocaleString()} 筆，百大排行 ${candidates().length.toLocaleString()} 筆。\n更新時間：${payload.updatedAt||'-'}`,'syncOk');
+}
+async function loadServerDataOnStart(){
+  try{
+    const payload = await apiCall('/api/data');
+    if(payload && payload.source && payload.source!=='embedded') applyServerData(payload);
+  }catch(err){ console.warn('後端資料未載入，改用內建靜態資料：',err); }
+}
+function bindBackendButtons(){
+  const bind=(id,fn)=>{const el=$(id); if(el)el.onclick=fn;};
+  bind('btnApiHealth', async()=>{try{const r=await apiCall('/api/health'); setSyncStatus(`API 連線成功：${r.status}\n版本：${r.version}\n時間：${r.time}`,'syncOk');}catch(e){setSyncStatus('API 連線失敗：'+e.message,'syncBad');}});
+  bind('btnSheetTest', async()=>{try{const r=await apiCall('/api/google/test'); setSyncStatus(`Google Sheet 連線成功。\nSpreadsheet ID：${r.spreadsheetId||'(尚未指定，請先一鍵建立)'}\n可讀取：${r.canRead?'是':'否'}\n可寫入：${r.canWrite?'是':'否'}`,'syncOk');}catch(e){setSyncStatus('Google Sheet 連線失敗：'+e.message,'syncBad');}});
+  bind('btnSheetSetup', async()=>{try{const r=await apiCall('/api/google/setup',{method:'POST'}); setSyncStatus(`Sheet 表單建立/初始化完成。\nSpreadsheet ID：${r.spreadsheetId}\n網址：${r.url||'請到 Google Drive 檢查服務帳戶建立的表單'}\n下一步：把此 ID 填入 Zeabur 環境變數 GOOGLE_SHEET_ID，再重新部署或重啟服務。`,'syncOk');}catch(e){setSyncStatus('建立 Sheet 表單失敗：'+e.message,'syncBad');}});
+  bind('btnSheetSync', async()=>{try{setSyncStatus('同步中：讀取 Google Sheet 並重新計算百大排行...','syncWarn'); const r=await apiCall('/api/sync',{method:'POST'}); applyServerData(r);}catch(e){setSyncStatus('同步失敗：'+e.message,'syncBad');}});
+  bind('btnOpenGoogleSheet', ()=>{window.open(GOOGLE_SHEET_FORM_URL, '_blank', 'noopener,noreferrer');});
+  bind('btnDownloadTemplate', ()=>{window.location.href='/templates/新北市聲音照相百大平台_固定匯入匯出範本清冊.xlsx';});
+  bind('btnExportRankXlsx', ()=>{window.location.href='/api/export/ranking.xlsx';});
+}
+setTimeout(()=>{bindBackendButtons(); loadServerDataOnStart();},0);
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "buildCommand": "npm install",
+  "startCommand": "npm start",
+  "environment": "nodejs"
+}
